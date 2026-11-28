@@ -49,7 +49,7 @@ class BlogController extends Controller
             'id_user' => $id_user,
             'avatar' => $avatar,
             'name_user' => $name_user,
-            'level' => $request->level ? $request->level : 0
+            'level' => $user->level
         ];
         if (Cmt::create($data)) {
             return response()->json([
@@ -68,7 +68,7 @@ class BlogController extends Controller
     {
         $rate = $request->rate;
         $id_blog = $id;
-        $id_user = $request->id_user;
+        $id_user = Auth::id();
         $data = [
             'rate' => $rate,
             'id_blog' => $id_blog,

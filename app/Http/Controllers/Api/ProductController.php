@@ -47,7 +47,7 @@ class ProductController extends Controller
     }
     public function my_product()
     {
-        $data = product::all();
+        $data = product::where('id_user', Auth::id())->get();
         if ($data) {
             return response()->json([
                 'success' => 'success',
@@ -63,7 +63,7 @@ class ProductController extends Controller
     }
     public function get_edit_product(string $id)
     {
-        $data = product::where('id', $id)->first();
+        $data = product::where('id', $id)->where('id_user', Auth::id())->first();
         if ($data) {
             return response()->json([
                 'success' => 'success',
@@ -81,7 +81,13 @@ class ProductController extends Controller
     {
         $data = $request->all();
         $data['user_id'] = Auth::id();
-        $data_product = product::where('id', $id)->first();
+        $data_product = product::where('id', $id)->where('id_user', Auth::id())->first();
+        if (!$data_product) {
+            return response()->json([
+                'response' => 'error',
+                'error' => ['error' => 'khong tim thay san pham cua ban']
+            ], 403);
+        }
         $old = json_decode($data_product['avatar'], true);
         if (!empty($data['hinhxoa'])) {
             foreach ($old as $key_old => $value_old) {
@@ -135,7 +141,8 @@ class ProductController extends Controller
         }
     }
     public function delete_product(string $id){
-        product::where('id',$id)->delete();
+        // chỉ xóa được sản phẩm của chính mình
+        product::where('id',$id)->where('id_user', Auth::id())->delete();
         return response()->json([
             'success' => 'da xoa thanh cong'
         ]);

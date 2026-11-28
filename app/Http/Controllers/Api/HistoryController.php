@@ -71,6 +71,13 @@ class HistoryController extends Controller
     }
     public function history_user(string $id)
     {
+        // chỉ cho xem lịch sử của chính mình
+        if ((int) $id !== Auth::id()) {
+            return response()->json([
+                'response' => 'error',
+                'error' => ['error' => 'ban khong co quyen xem du lieu nay']
+            ], 403);
+        }
         $data = history::where('id_user', $id)->get();
         if ($data->isNotEmpty()) {
             return response()->json([

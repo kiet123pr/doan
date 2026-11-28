@@ -15,7 +15,14 @@ class UserController extends Controller
 {
     public function update_user(Request $request, string $id)
     {
-        $data = $request->all();
+        // chỉ cho sửa tài khoản của chính mình
+        if ((int) $id !== Auth::id()) {
+            return response()->json([
+                'response' => 'error',
+                'error' => ['error' => 'ban khong co quyen sua tai khoan nay']
+            ], 403);
+        }
+        $data = $request->except('level');   // không cho khách tự nâng quyền
         $user = User::findOrFail($id);
         if ($request->hasfile('avatar')) {
             $file = $request->file('avatar');
